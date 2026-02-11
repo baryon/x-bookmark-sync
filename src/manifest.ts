@@ -1,0 +1,33 @@
+import { defineManifest } from '@crxjs/vite-plugin';
+
+export default defineManifest({
+  manifest_version: 3,
+  name: '收藏到就是学到',
+  version: '1.0.0',
+  description: '自动总结你在 X 上收藏的内容，让每次收藏都变成学习',
+  permissions: ['storage', 'scripting', 'downloads'],
+  host_permissions: [
+    'https://x.com/*',
+    'https://twitter.com/*',
+    'https://*/*',
+  ],
+  background: {
+    service_worker: 'src/background/index.ts',
+    type: 'module',
+  },
+  content_scripts: [
+    {
+      matches: ['https://x.com/*', 'https://twitter.com/*'],
+      js: ['src/content/index.tsx'],
+    },
+  ],
+  action: {
+    default_popup: 'src/popup/index.html',
+    default_title: '收藏到就是学到 - 设置',
+  },
+  icons: {
+    '16': 'icons/icon16.png',
+    '48': 'icons/icon48.png',
+    '128': 'icons/icon128.png',
+  },
+});
