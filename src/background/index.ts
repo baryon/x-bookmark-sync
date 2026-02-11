@@ -1,29 +1,57 @@
-import type { ExtensionMessage, TLDRResponse } from '@shared/types';
+import type { ExtensionMessage, MessageResponse } from '@shared/types';
 import { onMessage } from '@shared/messaging';
-import { handleTLDRRequest } from './handler';
-import { saveToHistory } from './history';
-import { saveMarkdownFile } from './markdown';
+import { getSyncStatus, getSyncedTweets, clearSyncedTweets, setSyncStatus } from './storage';
+import { startSync, handleProgress, handleComplete, handleError, stopSync } from './sync-coordinator';
+import { DEFAULT_SYNC_STATUS } from '@shared/constants';
 
-onMessage((message: ExtensionMessage, _sender, sendResponse: (r: TLDRResponse) => void) => {
-  if (message.type === 'GENERATE_TLDR') {
-    handleTLDRRequest(message.tweetData, message.articleUrl, message.quotedTweetUrl)
-      .then(async (result) => {
-        saveToHistory(message.tweetData, result.tldr, result.isArticle);
+onMessage((message: ExtensionMessage, _sender, sendResponse: (r: MessageResponse) => void) => {
+  switch (message.type) {
+    case 'START_SYNC':
+      startSync(message.source, message.xHandle)
+        .then(() => sendResponse({ success: true }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
 
-        const prefs = await chrome.storage.sync.get({ autoDownloadMd: true });
-        if (prefs.autoDownloadMd) {
-          saveMarkdownFile(
-            message.tweetData,
-            result.tldr,
-            result.articleContent,
-            result.quotedFullContent,
-            result.isArticle,
-          );
-        }
+    case 'STOP_SYNC':
+      stopSync()
+        .then(() => sendResponse({ success: true }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
 
-        sendResponse({ success: true, tldr: result.tldr });
-      })
-      .catch((error: Error) => sendResponse({ success: false, error: error.message }));
-    return true; // keep sendResponse channel open for async
+    case 'GET_SYNC_STATUS':
+      getSyncStatus()
+        .then((data) => sendResponse({ success: true, data }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
+
+    case 'GET_SYNCED_TWEETS':
+      getSyncedTweets()
+        .then((data) => sendResponse({ success: true, data }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
+
+    case 'CLEAR_SYNCED_DATA':
+      Promise.all([clearSyncedTweets(), setSyncStatus({ ...DEFAULT_SYNC_STATUS })])
+        .then(() => sendResponse({ success: true }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
+
+    case 'SYNC_PROGRESS':
+      handleProgress(message.tweets)
+        .then(() => sendResponse({ success: true }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
+
+    case 'SYNC_COMPLETE':
+      handleComplete()
+        .then(() => sendResponse({ success: true }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
+
+    case 'SYNC_ERROR':
+      handleError(message.error)
+        .then(() => sendResponse({ success: true }))
+        .catch((e: Error) => sendResponse({ success: false, error: e.message }));
+      return true;
   }
 });

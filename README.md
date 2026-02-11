@@ -1,267 +1,117 @@
-# 📚 收藏到就是学到
+# X Bookmark Sync
 
-> 一款 Chrome 浏览器扩展，在你收藏 X (Twitter) 内容时，自动生成 AI 摘要并保存为本地 Markdown 文件，让每次收藏都变成一次学习。
+A Chrome extension that syncs your X (Twitter) bookmarks and likes to local storage, with a full-page search interface for browsing your saved tweets.
 
-[English](#english) | 中文
-
----
-
-## 功能特点
-
-- **一键摘要** — 点击收藏按钮，自动生成结构化 TLDR 摘要（要点提炼、步骤流程、事实核查评分）
-- **多模型支持** — 支持 OpenAI (GPT)、Claude (Anthropic)、Kimi (月之暗面) 三大模型
-- **深度内容提取** — 自动展开"显示更多"折叠内容，支持 X Articles 长文、引用/转发长帖的全文抓取
-- **卡片堆叠** — 支持连续快速收藏，多张 TLDR 卡片同时显示，互不阻塞
-- **历史记录** — 自动保存所有摘要，随时回顾，附带原帖链接
-- **Markdown 归档** — 每次收藏自动下载 Markdown 文件到本地，包含 TLDR + 原文，方便知识管理
-- **多语言摘要** — 支持简体中文、繁體中文、English、日本語、한국어
-- **深色模式** — 跟随系统偏好自动切换
-- **事实核查** — 每条摘要末尾附带可信度评分 (1-10)
-
-## 安装方法
-
-1. 下载或克隆本仓库：
-   ```bash
-   git clone git@github.com:iamzifei/bookmark-is-learned.git
-   ```
-2. 打开 Chrome，进入 `chrome://extensions/`
-3. 开启右上角的 **开发者模式**
-4. 点击 **加载已解压的扩展程序**，选择项目文件夹
-5. 点击浏览器工具栏中的扩展图标，填写你的 API Key 并保存
-
-## 使用方法
-
-1. **设置** — 点击扩展图标，选择 AI 模型，填入 API Key，选择摘要语言
-2. **收藏** — 在 X (Twitter) 时间线上，点击任意推文的收藏/书签按钮
-3. **阅读摘要** — 页面右下角会弹出 TLDR 卡片，包含要点提炼和事实核查
-4. **查看历史** — 点击扩展图标，切换到「历史记录」标签页
-5. **本地归档** — 每次收藏自动下载 Markdown 文件到 `Downloads/bookmark-is-learned/` 目录
-
-## 支持的内容类型
-
-| 类型 | 说明 |
-|------|------|
-| 普通推文 | 提取推文全文生成摘要 |
-| 长推文 | 自动展开"显示更多"获取完整内容 |
-| X Articles | 后台抓取长文全文，生成详细摘要 |
-| 引用/转发帖 | 自动获取被引用帖的完整内容一并总结 |
-| 帖子串 (Thread) | 后台抓取整个 Thread 内容 |
-
-## Markdown 文件格式
-
-每次收藏会自动保存一个 `.md` 文件到 `Downloads/bookmark-is-learned/`，文件结构如下：
-
-```markdown
-# 作者名 或 文章标题
-
-> **Author**: 作者名
-> **Source**: https://x.com/user/status/123456
-> **Date**: 2025-01-15 14:30
-
----
-
-## TLDR
-
-AI 生成的结构化摘要（要点、流程、事实核查评分）
-
----
-
-## Original Content
-
-原文完整内容
-
-### Quoted Content (by 被引用作者)
-
-被引用/转发的完整内容（如有）
-```
-
-## 工作原理
-
-```
-用户点击收藏 → 内容脚本检测点击 → 提取推文内容（展开折叠、抓取全文）
-     ↓
-后台脚本接收 → 如有长文/引用帖，后台标签页抓取完整内容
-     ↓
-调用 LLM API → 生成结构化 TLDR 摘要
-     ↓
-┌─────────────────────────────────────────┐
-│  ① 页面右下角弹出 TLDR 卡片            │
-│  ② 保存到插件历史记录                   │
-│  ③ 下载 Markdown 文件到本地             │
-└─────────────────────────────────────────┘
-```
-
-## 默认模型
-
-| 模型提供商 | 默认模型 |
-|-----------|---------|
-| OpenAI | `gpt-4o-mini` |
-| Claude | `claude-sonnet-4-20250514` |
-| Kimi | `moonshot-v1-8k` |
-
-可在设置中自定义模型版本（如 `gpt-4o`、`claude-opus-4-20250514` 等）。
-
-## 项目结构
-
-```
-bookmark-is-learned/
-├── manifest.json      # Chrome 扩展配置 (Manifest V3)
-├── background.js      # 后台 Service Worker（API 调用、内容抓取、历史保存、Markdown 下载）
-├── content.js         # 内容脚本（收藏检测、DOM 提取、卡片 UI）
-├── content.css        # 内容脚本样式（卡片堆叠、深色模式）
-├── popup.html         # 弹出页面（设置 + 历史记录）
-├── popup.js           # 弹出页面逻辑（标签切换、历史浏览）
-├── popup.css          # 弹出页面样式
-└── icons/             # 扩展图标
-    ├── icon16.png
-    ├── icon48.png
-    └── icon128.png
-```
-
-## API Key 获取
-
-| 模型 | 获取地址 |
-|------|---------|
-| OpenAI | https://platform.openai.com/api-keys |
-| Claude | https://console.anthropic.com/settings/keys |
-| Kimi | https://platform.moonshot.cn/console/api-keys |
-
-## 许可证
-
-MIT License
+[English](#english) | [中文](#中文)
 
 ---
 
 <a name="english"></a>
 
-# 📚 Bookmark Is Learned
-
-> A Chrome extension that automatically generates AI-powered TLDR summaries and saves local Markdown files when you bookmark content on X (Twitter) — turning every bookmark into a learning moment.
-
-[中文](#) | English
-
----
-
 ## Features
 
-- **One-Click Summaries** — Bookmark a post and instantly get a structured TLDR (key points, step-by-step processes, fact-check scoring)
-- **Multi-Model Support** — Choose between OpenAI (GPT), Claude (Anthropic), and Kimi (Moonshot)
-- **Deep Content Extraction** — Auto-expands "Show more" truncated text, fetches full X Articles, and retrieves complete quoted/retweeted long posts
-- **Card Stacking** — Bookmark multiple posts in rapid succession — each TLDR loads independently as a stacked card
-- **History** — All summaries are saved automatically with links back to the original posts
-- **Markdown Export** — Each bookmark is automatically saved as a local Markdown file (TLDR + original content) for knowledge management
-- **Multi-Language** — Summaries available in Simplified Chinese, Traditional Chinese, English, Japanese, and Korean
-- **Dark Mode** — Follows your system preference automatically
-- **Fact Check** — Every summary includes a credibility score (1-10)
+- **One-click sync** — Sync your X bookmarks or likes with a single click
+- **Full-page search** — Search all synced tweets by content, author, or handle in a dedicated full-screen page
+- **Rich content extraction** — Captures tweet text, quoted tweets, article cards (title + cover image + description), and media images
+- **Real-time updates** — Open the search page during sync and watch tweets appear as they're extracted
+- **Offline browsing** — All data is stored locally in `chrome.storage`, no server required
 
 ## Installation
 
-1. Clone this repository:
-   ```bash
-   git clone git@github.com:iamzifei/bookmark-is-learned.git
-   ```
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable **Developer mode** (top right toggle)
-4. Click **Load unpacked** and select the project folder
-5. Click the extension icon in the toolbar, enter your API key, and save
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+)
+- [pnpm](https://pnpm.io/)
+
+### Build from source
+
+```bash
+git clone https://github.com/nicekid1/bookmark-is-learned.git
+cd bookmark-is-learned
+pnpm install
+pnpm run build
+```
+
+### Load in Chrome
+
+1. Open Chrome and go to `chrome://extensions/`
+2. Enable **Developer mode** (top-right toggle)
+3. Click **Load unpacked** and select the `dist/` folder
+4. Pin the extension icon in the toolbar
 
 ## Usage
 
-1. **Configure** — Click the extension icon, select your AI model, enter your API key, and choose the summary language
-2. **Bookmark** — On the X (Twitter) timeline, click the bookmark button on any post
-3. **Read** — A TLDR card appears at the bottom-right corner with key insights and a fact-check score
-4. **Browse History** — Click the extension icon and switch to the "History" tab
-5. **Local Archive** — Each bookmark is automatically saved as a Markdown file in `Downloads/bookmark-is-learned/`
+### 1. Set your X handle
 
-## Supported Content Types
+Click the extension icon → **Settings** tab → enter your X username (e.g. `lilong`, `@lilong`, or `https://x.com/lilong` — all formats work) → click **Save**.
 
-| Type | Description |
-|------|-------------|
-| Regular tweets | Extracts full tweet text for summarization |
-| Long tweets | Auto-expands "Show more" to get complete content |
-| X Articles | Fetches the full long-form article in a background tab |
-| Quoted/Retweeted posts | Fetches the complete quoted post and summarizes both |
-| Threads | Fetches the full thread content from the background |
+> The handle is required for syncing likes. Bookmarks don't need it.
 
-## Markdown File Format
+### 2. Sync
 
-Each bookmark automatically saves a `.md` file to `Downloads/bookmark-is-learned/`:
+Click the extension icon → **Sync** tab → choose **Bookmarks** or **Likes** → click the sync button.
 
-```markdown
-# Author Name or Article Title
+The extension will open the corresponding X page, scroll through it, and extract tweets automatically. You can close the popup while syncing — reopen it to check progress.
 
-> **Author**: Author Name
-> **Source**: https://x.com/user/status/123456
-> **Date**: 2025-01-15 14:30
+### 3. Search and browse
 
----
+After syncing, you can:
 
-## TLDR
+- **Quick search** — Type a keyword in the popup and click "Search" to open the full-page search view
+- **Browse all** — Click "View all" to open the full-page view without a search filter
+- **Click any tweet** to open the original post on X
 
-AI-generated structured summary (key points, processes, fact-check score)
+### 4. Clear data
 
----
+Settings tab → **Clear all synced data** to start fresh.
 
-## Original Content
+## Tech Stack
 
-Full original text
-
-### Quoted Content (by Quoted Author)
-
-Full quoted/retweeted content (if applicable)
-```
-
-## How It Works
-
-```
-User clicks bookmark → Content script detects click → Extract tweet (expand, fetch full text)
-     ↓
-Background receives → If article/quoted post, fetch full content via background tab
-     ↓
-Call LLM API → Generate structured TLDR summary
-     ↓
-┌──────────────────────────────────────────────────┐
-│  ① Show TLDR card at bottom-right of page        │
-│  ② Save to extension history                     │
-│  ③ Download Markdown file to local disk           │
-└──────────────────────────────────────────────────┘
-```
-
-## Default Models
-
-| Provider | Default Model |
-|----------|--------------|
-| OpenAI | `gpt-4o-mini` |
-| Claude | `claude-sonnet-4-20250514` |
-| Kimi | `moonshot-v1-8k` |
-
-You can override the model version in settings (e.g. `gpt-4o`, `claude-opus-4-20250514`).
+- TypeScript + React + Tailwind CSS
+- Vite + [@crxjs/vite-plugin](https://crxjs.dev/vite-plugin) (Chrome Extension MV3)
+- `chrome.storage.local` for tweet data
+- `chrome.storage.sync` for settings
 
 ## Project Structure
 
 ```
-bookmark-is-learned/
-├── manifest.json      # Chrome extension config (Manifest V3)
-├── background.js      # Service worker (API calls, content fetching, history, Markdown download)
-├── content.js         # Content script (bookmark detection, DOM extraction, card UI)
-├── content.css        # Content script styles (card stacking, dark mode)
-├── popup.html         # Popup page (settings + history tabs)
-├── popup.js           # Popup page logic (tab switching, history browsing)
-├── popup.css          # Popup page styles
-└── icons/             # Extension icons
-    ├── icon16.png
-    ├── icon48.png
-    └── icon128.png
+src/
+├── background/          # Service worker (sync coordinator, storage)
+├── content/             # Content script (tweet extraction on x.com)
+│   └── extractor/       # DOM-based tweet/article/card extractors
+├── page/                # Full-page search view (extension page)
+├── popup/               # Popup UI (sync controls, settings)
+└── shared/              # Shared types, constants, messaging
 ```
-
-## Getting API Keys
-
-| Provider | URL |
-|----------|-----|
-| OpenAI | https://platform.openai.com/api-keys |
-| Claude | https://console.anthropic.com/settings/keys |
-| Kimi | https://platform.moonshot.cn/console/api-keys |
 
 ## License
 
-MIT License
+MIT
+
+---
+
+<a name="中文"></a>
+
+## 中文说明
+
+一个 Chrome 浏览器扩展，将你在 X (Twitter) 上的书签和喜欢同步到本地，并提供全页面搜索界面浏览已保存的推文。
+
+### 安装
+
+```bash
+git clone https://github.com/nicekid1/bookmark-is-learned.git
+cd bookmark-is-learned
+pnpm install
+pnpm run build
+```
+
+1. 打开 Chrome，进入 `chrome://extensions/`
+2. 开启右上角 **开发者模式**
+3. 点击 **加载已解压的扩展程序**，选择 `dist/` 文件夹
+
+### 使用
+
+1. **设置用户名** — 点击扩展图标 → 设置 → 输入你的 X 用户名（支持 `lilong`、`@lilong`、`https://x.com/lilong` 等格式）→ 保存
+2. **同步** — 点击扩展图标 → 同步 → 选择「书签」或「喜欢」→ 点击同步按钮
+3. **搜索** — 同步完成后，在输入框输入关键词点「搜索」打开全页面搜索；或点「查看全部」浏览所有推文
+4. **清除数据** — 设置 → 清除所有同步数据

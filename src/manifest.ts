@@ -2,14 +2,13 @@ import { defineManifest } from '@crxjs/vite-plugin';
 
 export default defineManifest({
   manifest_version: 3,
-  name: '收藏到就是学到',
-  version: '1.0.0',
-  description: '自动总结你在 X 上收藏的内容，让每次收藏都变成学习',
-  permissions: ['storage', 'scripting', 'downloads'],
+  name: 'X Bookmark Sync',
+  version: '3.0.0',
+  description: 'Sync and search your X (Twitter) bookmarks and likes',
+  permissions: ['storage', 'unlimitedStorage', 'tabs'],
   host_permissions: [
     'https://x.com/*',
     'https://twitter.com/*',
-    'https://*/*',
   ],
   background: {
     service_worker: 'src/background/index.ts',
@@ -18,12 +17,12 @@ export default defineManifest({
   content_scripts: [
     {
       matches: ['https://x.com/*', 'https://twitter.com/*'],
-      js: ['src/content/index.tsx'],
+      js: ['src/content/index.ts'],
     },
   ],
   action: {
     default_popup: 'src/popup/index.html',
-    default_title: '收藏到就是学到 - 设置',
+    default_title: 'X Bookmark Sync',
   },
   icons: {
     '16': 'icons/icon16.png',

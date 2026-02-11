@@ -1,12 +1,11 @@
-
 interface TabBarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
 }
 
 const tabs = [
+  { id: 'sync', label: '书签' },
   { id: 'settings', label: '设置' },
-  { id: 'history', label: '历史记录' },
 ];
 
 export default function TabBar({ activeTab, onTabChange }: TabBarProps) {

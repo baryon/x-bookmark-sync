@@ -1,95 +1,129 @@
-// ── AI Provider types ────────────────────────────────────────────────────────
+// ── Sync source & state ─────────────────────────────────────────────────────
 
-export type AIProvider = 'openai' | 'claude';
+export type SyncSource = 'bookmarks' | 'likes' | 'own_tweets';
+
+export type SyncState = 'idle' | 'syncing' | 'completed' | 'error';
+
+export interface SyncStatus {
+  state: SyncState;
+  source: SyncSource;
+  totalExtracted: number;
+  newCount: number;
+  startedAt: number;
+  completedAt: number | null;
+  error: string | null;
+}
+
+// ── Tweet data ──────────────────────────────────────────────────────────────
+
+export interface SyncedTweet {
+  tweetId: string;
+  author: string;
+  authorHandle: string;
+  text: string;
+  quotedText: string;
+  quotedAuthor: string;
+  cardText: string;
+  cardTitle: string;
+  cardDescription: string;
+  cardUrl: string;
+  cardImageUrl: string;
+  tweetUrl: string;
+  mediaCount: number;
+  mediaUrls: string[];
+  hasArticle: boolean;
+  syncedAt: number;
+  source: SyncSource;
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────
 
 export type Language = 'zh-CN' | 'zh-TW' | 'en' | 'ja' | 'ko';
 
 export interface Settings {
-  provider: AIProvider;
-  baseUrl: string;
-  model: string;
   language: Language;
-  autoDownloadMd: boolean;
+  xHandle: string;
 }
 
-// ── Tweet data (extracted from DOM) ──────────────────────────────────────────
+// ── AI Provider types (dormant — kept for LLM module) ───────────────────────
 
-export interface TweetData {
-  text: string;
-  author: string;
-  quotedText: string;
-  quotedAuthor: string;
-  cardText: string;
-  fallbackText: string;
-  tweetUrl: string;
-  url: string;
-}
-
-// ── Page content (fetched from background tab) ───────────────────────────────
-
-export interface PageContent {
-  title: string;
-  body: string;
-}
-
-// ── History ──────────────────────────────────────────────────────────────────
-
-export interface HistoryEntry {
-  id: string;
-  timestamp: number;
-  author: string;
-  tweetUrl: string;
-  tweetPreview: string;
-  tldr: string;
-  isArticle: boolean;
-}
-
-// ── Encryption ───────────────────────────────────────────────────────────────
-
-export interface EncryptedData {
-  iv: number[];
-  data: number[];
-}
-
-// ── LLM prompt ───────────────────────────────────────────────────────────────
+export type AIProvider = 'openai' | 'claude';
 
 export interface LLMPrompt {
   system: string;
   user: string;
 }
 
-// ── TLDR result (returned from handler) ──────────────────────────────────────
+// ── Encryption ──────────────────────────────────────────────────────────────
 
-export interface TLDRResult {
-  tldr: string;
-  articleContent: PageContent | null;
-  quotedFullContent: PageContent | null;
-  isArticle: boolean;
+export interface EncryptedData {
+  iv: number[];
+  data: number[];
 }
 
-// ── Card state (content script) ──────────────────────────────────────────────
+// ── Chrome messaging ────────────────────────────────────────────────────────
 
-export interface CardState {
-  id: string;
-  content: string | null;
-  isError: boolean;
-  isLoading: boolean;
-  tweetUrl: string | null;
+export interface StartSyncMessage {
+  type: 'START_SYNC';
+  source: SyncSource;
+  xHandle?: string;
 }
 
-// ── Chrome messaging ─────────────────────────────────────────────────────────
-
-export interface GenerateTLDRMessage {
-  type: 'GENERATE_TLDR';
-  tweetData: TweetData;
-  articleUrl: string | null;
-  quotedTweetUrl: string | null;
+export interface StopSyncMessage {
+  type: 'STOP_SYNC';
 }
 
-export type ExtensionMessage = GenerateTLDRMessage;
+export interface GetSyncStatusMessage {
+  type: 'GET_SYNC_STATUS';
+}
 
-export interface TLDRResponse {
+export interface GetSyncedTweetsMessage {
+  type: 'GET_SYNCED_TWEETS';
+}
+
+export interface ClearSyncedDataMessage {
+  type: 'CLEAR_SYNCED_DATA';
+}
+
+// Content → Background
+export interface SyncProgressMessage {
+  type: 'SYNC_PROGRESS';
+  tweets: SyncedTweet[];
+}
+
+export interface SyncCompleteMessage {
+  type: 'SYNC_COMPLETE';
+}
+
+export interface SyncErrorMessage {
+  type: 'SYNC_ERROR';
+  error: string;
+}
+
+// Background → Content
+export interface BeginExtractionMessage {
+  type: 'BEGIN_EXTRACTION';
+  source: SyncSource;
+}
+
+export interface StopExtractionMessage {
+  type: 'STOP_EXTRACTION';
+}
+
+export type ExtensionMessage =
+  | StartSyncMessage
+  | StopSyncMessage
+  | GetSyncStatusMessage
+  | GetSyncedTweetsMessage
+  | ClearSyncedDataMessage
+  | SyncProgressMessage
+  | SyncCompleteMessage
+  | SyncErrorMessage
+  | BeginExtractionMessage
+  | StopExtractionMessage;
+
+export interface MessageResponse {
   success: boolean;
-  tldr?: string;
+  data?: unknown;
   error?: string;
 }

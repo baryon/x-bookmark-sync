@@ -1,4 +1,6 @@
-import type { AIProvider } from './types';
+import type { AIProvider, SyncSource, SyncStatus } from './types';
+
+// ── AI defaults (dormant — kept for LLM module) ────────────────────────────
 
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
   openai: 'gpt-5.2',
@@ -10,11 +12,61 @@ export const DEFAULT_BASE_URLS: Record<AIProvider, string> = {
   claude: 'https://api.anthropic.com',
 };
 
-export const MAX_HISTORY = 200;
+export const SYNC_SOURCE_LABELS: Record<SyncSource, string> = {
+  bookmarks: '书签',
+  likes: '喜欢',
+  own_tweets: '我的推文',
+};
 
-export const MAX_VISIBLE_CARDS = 3;
+/**
+ * Extract bare handle from various input formats:
+ * "lilong", "@lilong", "https://x.com/lilong", "https://x.com/lilong/likes"
+ */
+export function parseXHandle(raw: string): string {
+  let s = raw.trim();
+  // Strip URL prefix
+  s = s.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//, '');
+  // Strip trailing path segments (e.g. /likes, /with_replies)
+  s = s.replace(/\/.*$/, '');
+  // Strip leading @
+  s = s.replace(/^@/, '');
+  return s;
+}
 
-export const ALLOWED_FETCH_HOSTS = ['x.com', 'twitter.com', 'mobile.twitter.com'];
+export function getSyncSourceUrl(source: SyncSource, xHandle?: string): string {
+  switch (source) {
+    case 'bookmarks':
+      return 'https://x.com/i/bookmarks';
+    case 'likes': {
+      const handle = parseXHandle(xHandle || '');
+      if (!handle) throw new Error('同步喜欢需要先在设置中填写 X 用户名');
+      return `https://x.com/${handle}/likes`;
+    }
+    case 'own_tweets': {
+      const handle = parseXHandle(xHandle || '');
+      if (!handle) throw new Error('同步推文需要先在设置中填写 X 用户名');
+      return `https://x.com/${handle}`;
+    }
+  }
+}
+
+export const SCROLL_WAIT_MS = 2000;
+export const MUTATION_TIMEOUT_MS = 3000;
+export const BATCH_SIZE = 20;
+export const MAX_EMPTY_SCROLLS = 3;
+
+export const STORAGE_KEY_TWEETS = 'syncedTweets';
+export const STORAGE_KEY_SYNC_STATUS = 'syncStatus';
+
+export const DEFAULT_SYNC_STATUS: SyncStatus = {
+  state: 'idle',
+  source: 'bookmarks',
+  totalExtracted: 0,
+  newCount: 0,
+  startedAt: 0,
+  completedAt: null,
+  error: null,
+};
 
 export const LANG_MAP: Record<string, string> = {
   'zh-CN': '简体中文',

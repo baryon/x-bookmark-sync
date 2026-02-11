@@ -14,4 +14,11 @@ export default defineConfig({
       '@shared': resolve(__dirname, 'src/shared'),
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        page: resolve(__dirname, 'src/page/index.html'),
+      },
+    },
+  },
 });
